@@ -31,7 +31,6 @@ router.patch("/status",authenticateToken,async (req, res) => {
       return res.status(404).json({ message: "Driver not found" });
     }
 
-    console.log("Driver updated:", driver);
 
     return res.json({
       message: isOnline ? "Driver is ONLINE" : "Driver is OFFLINE",
