@@ -94,81 +94,13 @@ socket.on("update_location", async ({ lat, lng }) => {
     });
   } catch (e) { console.log(e); }
 });
-  socket.on("accept_ride", async ({ driverId, rideId }) => {
-    try {
-      const ride = await Ride.findById(rideId);
-      const passenger = await User.findById(ride.passengerId)
-      const driver = await User.findById(ride.driverId)
-      console.log("passenger fetched : ",passenger?.number)
-      console.log("pickup location : ",ride.pickupLocation)
-      if (!ride) return;
-      if(passenger?.psuhToken){
-        await fetch("https://exp.host/--/api/v2/push/send",{
-          method:"POST",
-          headers:{
-            "Content-Type":"application/json",
-          },
-          body:JSON.stringify({
-            to:passenger.pushToken,
-            title:"Driver found",
-            body:"your driver is on the way",
-          }),
-        })
-      }
-      
 
-      if (ride.status !== "SEARCHING") {
-        console.log("already taken");
-        return;
-      }
-
-      const passengerSocketId = onlinePassengers.get(
-        ride.passengerId.toString(),
-      );
-
-      console.log("Looking for passenger:", ride.passengerId.toString());
-      console.log("Found socket:", passengerSocketId);
-
-      if (passengerSocketId) {
-        io.to(passengerSocketId).emit("ride_accepted", {
-          rideId: ride._id,
-          driverId,
-          driverPhone: driver?.number
-
-        });
-      }
-      console.log("passenger map",onlinePassengers)
-      console.log("ride passenger",ride.passengerId.toString())
-      console.log("found socket",passengerSocketId)
-
-
-      socket.emit("ride_confirmed", {
-        rideId: ride._id,
-        passengerPhone:
-        passenger.number,
-        pickupLocation:
-        ride.pickupLocation
-      });
-
-      await User.findByIdAndUpdate(driverId, {
-        status: "ON_TRIP",
-      });
-
-      ride.status = "ACCEPTED";
-      ride.driverId = driverId;
-      await ride.save();
-
-      console.log("ride accepted by", driverId);
-    } catch (error) {
-      console.log(error);
-    }
-  });
   socket.on("register_passenger", (passengerId) => {
     onlinePassengers.set(passengerId, socket.id);
     console.log("Passenger registered:", passengerId);
   });
   socket.on("driver_online", () => {
-    onlineDrivers.set(driverId, socket.id);
+    onlineDrivers.set(socket.user.id, socket.id);
     console.log("✅ Driver ONLINE:", socket.userId, socket.id);
   });
   socket.on("driver_offline", () => {
@@ -180,41 +112,7 @@ socket.on("update_location", async ({ lat, lng }) => {
     onlinePassengers.set(socket.userId, socket.id);
     console.log("✅ passenger ONLINE:", socket.userId, socket.id);
   });
-  socket.on("ride_completed",async({driverId,rideId}) =>{
-    try{
-      const ride = await Ride.findById(rideId)
-      const passenger = await User.findById(ride.passengerId)
-      const driver = await User.findById(ride.driverId)
-      if(!ride) return;
-      if(passenger?.pushToken){
-        await fetch("https://exp.host/--/api/v2/push/send",{
-          method:"POST",
-          headers:{
-            "Content-Type":"application/json",
-          },
-          body:JSON.stringify({
-            to:passenger.pushToken,
-            title:"ride completed",
-            body:"thanks for using ox",
-          }),
-        })
-      }
-      ride.status = "COMPLETED"
-      await ride.save()
-      await User.findByIdAndUpdate(driverId,{
-        status : "OFF_TRIP"
-      })
-      const passengerSocketId = onlinePassengers.get(
-        ride.passengerId.toString(),
-      )
-      if(passengerSocketId){
-        io.to(passengerSocketId).emit("ride_completed",{
-          rideId:ride._id,
-        })
-      }
-    }catch(error){
-      console.log(error)    }
-  })
+
   socket.on("cancel_ride",async({rideId})=>{
     const ride = await Ride.findById(rideId)
     if(!ride) return
