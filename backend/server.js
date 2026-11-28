@@ -100,7 +100,7 @@ socket.on("update_location", async ({ lat, lng }) => {
     console.log("Passenger registered:", passengerId);
   });
   socket.on("driver_online", () => {
-    onlineDrivers.set(socket.user.id, socket.id);
+    onlineDrivers.set(socket.userId, socket.id);
     console.log("✅ Driver ONLINE:", socket.userId, socket.id);
   });
   socket.on("driver_offline", () => {

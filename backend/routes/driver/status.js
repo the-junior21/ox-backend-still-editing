@@ -9,7 +9,6 @@ router.patch("/status",authenticateToken,async (req, res) => {
   try {
     const userId = req.user.id
     const  {isOnline}  = req.body;
-console.log("Request body:", req.body);
 
     // Validate input
     if (!userId || typeof isOnline !== "boolean") {
