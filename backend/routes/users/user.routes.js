@@ -20,7 +20,7 @@ router.get("/me", authenticateToken, async (req, res) => {
 });
  router.get("/:id",async(req,res)=>{
     try{
-        const user = await User.findById(req.params.id).select("name role number")
+        const user = await User.findById(req.user.id).select("name role number")
         if(!user){
             return res.status(404).json({message:"user not found"})
         }
@@ -96,7 +96,7 @@ router.patch("/emergency-contacts",authenticateToken, async (req, res) => {
 });
 router.get("/get/pin",authenticateToken, async (req, res) => {
   try {
-    const user = await User.findById(req.params.id).select("pin");
+    const user = await User.findById(req.user.id).select("pin");
     if (!user) return res.status(404).json({ message: "User not found" });
     res.status(200).json(user);
   } catch (error) {
@@ -105,7 +105,7 @@ router.get("/get/pin",authenticateToken, async (req, res) => {
 });
 router.get("/get/emergency-contacts",authenticateToken, async (req, res) => {
   try {
-    const user = await User.findById(req.params.id).select("emergencyContacts");
+    const user = await User.findById(req.user.id).select("emergencyContacts");
 
     if (!user) return res.status(404).json({ error: "User not found" });
 
