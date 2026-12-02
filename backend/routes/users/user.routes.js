@@ -2,6 +2,22 @@ import express from "express"
 import User from "../../models/User.js"
 import authenticateToken from "../../middleware/auth.js"
  const router = express.Router()
+
+// GET /api/users/me
+router.get("/me", authenticateToken, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select(
+      "name email number role photo",
+    );
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    res.json(user);
+  } catch (error) {
+    console.error("Get me error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
  router.get("/:id",async(req,res)=>{
     try{
         const user = await User.findById(req.params.id).select("name role number")
@@ -99,5 +115,7 @@ router.get("/get/emergency-contacts",authenticateToken, async (req, res) => {
     res.status(500).json({ error: "Failed to fetch emergency contacts" });
   }
 });
+
+
 
  export default router
