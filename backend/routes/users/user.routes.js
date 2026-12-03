@@ -1,5 +1,7 @@
 import express from "express"
 import User from "../../models/User.js"
+import bcrypt from "bcryptjs";
+
 import authenticateToken from "../../middleware/auth.js"
  const router = express.Router()
 
